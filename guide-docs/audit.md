@@ -122,3 +122,8 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 **Student said:** "Please make sure guide-docs/guide-state.md and audit.md are up to date. Then run git add -A and check the staged files for keys with this one command, which prints file names only: git grep --cached -lE "AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_". Never open or search .env. If the command lists no files, show me the staged files, then commit with the message "Module 2: answers from the handbook"."
 **Done:** Updated guide-state.md to Finish stage
 **Decision:** Proceeding to stage files and check for keys
+
+## Finish, 2026-12-12T16:54:39Z
+**Student said:** (continuing from previous)
+**Done:** Staged all files, verified no keys leaked (key check found nothing), committed with message "Module 2: answers from the handbook" (commit 289ac76, 11 files changed, 815 insertions)
+**Decision:** Module 2 complete
