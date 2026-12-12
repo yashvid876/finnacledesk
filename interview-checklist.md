@@ -35,11 +35,11 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
+1. Module 1: There is a chat page that sends message to the server using the handler by executing the main.py. The handler calls the gemini api which does the processing of information and later delivers the output.
 2.
 3.
-4.
-5.
+4. Module 1: When the model's api fails it tries 3 times using exponential backoff. If the 1st attempt fails, wait for 1 sec and try again. If 2nd attempt fails, wait for 2 secs and try again. And the last attempt raises GeminiAPIError
+5.Module 1: Only the user's question goes to the model.
 6.
-7.
-8.
+7. Module 1: Input costs 44 tokens and output costs 38 tokens according to the tests and it took 0.9 seconds.
+8. Module 1: I built the gemini api call function usimg Kiro. I made sure that Kiro followed the execution-plan.md and code-generation.md
