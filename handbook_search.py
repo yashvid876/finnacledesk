@@ -67,7 +67,39 @@ def search(question: str) -> List[dict]:
     with rule_id, title, text and source (from the passage's metadata), and score: how close it is,
     from 0 to 1, which is 1 minus the cosine distance Chroma returns.
     """
-    raise NotImplementedError("Module 2: fill in search()")
+    # Step 4: Get the question vector and collection
+    question_vector = embed_question(question)
+    collection = open_collection()
+    
+    # Step 5: Query ChromaDB for the TOP_K closest passages
+    results = collection.query(
+        query_embeddings=[question_vector],
+        n_results=TOP_K
+    )
+    
+    # Step 6: Build passage dicts with scores
+    passages = []
+    
+    # ChromaDB returns lists of lists, we need the first (and only) query's results
+    if results["ids"] and len(results["ids"][0]) > 0:
+        for rule_id, distance, metadata in zip(
+            results["ids"][0],
+            results["distances"][0],
+            results["metadatas"][0]
+        ):
+            # Calculate score: 1 - distance, clamped between 0 and 1
+            score = max(0.0, min(1.0, 1.0 - distance))
+            
+            passage = {
+                "rule_id": metadata["rule_id"],
+                "title": metadata["title"],
+                "text": metadata["text"],
+                "source": metadata["source"],
+                "score": score
+            }
+            passages.append(passage)
+    
+    return passages
 
 
 def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
@@ -76,4 +108,17 @@ def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
     A rule ID the search didn't find (for example a made-up FIN-099) is never in the list, so the desk
     never shows it as a source.
     """
-    raise NotImplementedError("Module 2: fill in found_rule_ids()")
+    # Step 7: Extract all rule IDs from the reply
+    reply_ids = RULE_ID.findall(reply)
+    
+    # Step 8: Filter to keep only IDs the search found
+    # Build a set of passage IDs for O(1) lookup
+    passage_ids = {p["rule_id"] for p in passages}
+    
+    # Filter and deduplicate while preserving order
+    # dict.fromkeys() preserves insertion order and removes duplicates
+    found_ids = list(dict.fromkeys(
+        rule_id for rule_id in reply_ids if rule_id in passage_ids
+    ))
+    
+    return found_ids
