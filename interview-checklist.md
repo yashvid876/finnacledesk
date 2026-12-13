@@ -36,11 +36,21 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1. Module 1: There is a chat page that sends message to the server using the handler by executing the main.py. The handler calls the gemini api which does the processing of information and later delivers the output.
+    Module 3a: FinnacleDesk has a chat page that communicates with the user, the user's query is handled by the handler() function in the backend and by MCP. MCP communicates with get_my_expense_claims.
+
 2. Module 2: The response comes from the handbook itself, the model searches from the handbook's rules hence it does not hallucinate.
-3.
+
+3. Module 3a: The agent is not allowed to access some other user's claims by specifying their user id. The model also accesses the user's id through the system provided meta data to access the claims.
+
 4. Module 1: When the model's api fails it tries 3 times using exponential backoff. If the 1st attempt fails, wait for 1 sec and try again. If 2nd attempt fails, wait for 2 secs and try again. And the last attempt raises GeminiAPIError
-5.Module 1: Only the user's question goes to the model.
+
+5. Module 1: Only the user's question goes to the model.
+    Module 3a: The user's id from the meta data is passed to the model by the system. It should be sent to the model since the model can directly check the user's claim on user's behalf.
+
 6. Module 2: We use K-most similar search algorithm, so chromadb retrieves only k-most similar passages that match the user's request.
+
 7. Module 1: Input costs 44 tokens and output costs 38 tokens according to the tests and it took 0.9 seconds.
+
 8. Module 1: I built the gemini api call function usimg Kiro. I made sure that Kiro followed the execution-plan.md and code-generation.md
     Module 2: I implemented RAG(retrieval augmented generation) of searching certain rules from the handbook by passing the rules as chunks. It was coded using Kiro. It uses gemini embeddings and chromadb.
+    Module 3: I built get_my_expense_claims MCP tool using Kiro coding agent. I tested the module using test_module3a.py. I verified that the model only returns only that user's claims and sorted in descending order.
