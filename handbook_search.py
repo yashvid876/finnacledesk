@@ -1,6 +1,6 @@
 """The handbook search (Module 2), shared by the desk and, from Module 3, the MCP server.
 
-Given: open_collection() and embed_question(). Yours to fill: search() and found_rule_ids().
+Given: open_collection(), embed_question(), search() and found_rule_ids() (your Module 2 work). Nothing to fill here in Module 3a.
 Nothing here is traced: handler.py traces the search as one step of the message's trace.
 """
 
@@ -67,38 +67,18 @@ def search(question: str) -> List[dict]:
     with rule_id, title, text and source (from the passage's metadata), and score: how close it is,
     from 0 to 1, which is 1 minus the cosine distance Chroma returns.
     """
-    # Step 4: Get the question vector and collection
-    question_vector = embed_question(question)
     collection = open_collection()
-    
-    # Step 5: Query ChromaDB for the TOP_K closest passages
-    results = collection.query(
-        query_embeddings=[question_vector],
-        n_results=TOP_K
-    )
-    
-    # Step 6: Build passage dicts with scores
+    results = collection.query(query_embeddings=[embed_question(question)], n_results=TOP_K)
     passages = []
-    
-    # ChromaDB returns lists of lists, we need the first (and only) query's results
-    if results["ids"] and len(results["ids"][0]) > 0:
-        for rule_id, distance, metadata in zip(
-            results["ids"][0],
-            results["distances"][0],
-            results["metadatas"][0]
-        ):
-            # Calculate score: 1 - distance, clamped between 0 and 1
-            score = max(0.0, min(1.0, 1.0 - distance))
-            
-            passage = {
-                "rule_id": metadata["rule_id"],
-                "title": metadata["title"],
-                "text": metadata["text"],
-                "source": metadata["source"],
-                "score": score
-            }
-            passages.append(passage)
-    
+    for metadata, distance in zip(results["metadatas"][0], results["distances"][0]):
+        passages.append({
+            "rule_id": metadata["rule_id"],
+            "title": metadata["title"],
+            "text": metadata["text"],
+            "source": metadata["source"],
+            "score": max(0.0, min(1.0, 1.0 - distance)),
+        })
+    passages.sort(key=lambda p: p["score"], reverse=True)
     return passages
 
 
@@ -108,17 +88,9 @@ def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
     A rule ID the search didn't find (for example a made-up FIN-099) is never in the list, so the desk
     never shows it as a source.
     """
-    # Step 7: Extract all rule IDs from the reply
-    reply_ids = RULE_ID.findall(reply)
-    
-    # Step 8: Filter to keep only IDs the search found
-    # Build a set of passage IDs for O(1) lookup
-    passage_ids = {p["rule_id"] for p in passages}
-    
-    # Filter and deduplicate while preserving order
-    # dict.fromkeys() preserves insertion order and removes duplicates
-    found_ids = list(dict.fromkeys(
-        rule_id for rule_id in reply_ids if rule_id in passage_ids
-    ))
-    
-    return found_ids
+    found = {p["rule_id"] for p in passages}
+    kept = []
+    for rule_id in RULE_ID.findall(reply):
+        if rule_id in found and rule_id not in kept:
+            kept.append(rule_id)
+    return kept
