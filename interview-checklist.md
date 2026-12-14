@@ -44,6 +44,7 @@ For each question, write two or three sentences in your own words, with one real
 3. Module 3a: The agent is not allowed to access some other user's claims by specifying their user id. The model also accesses the user's id through the system provided meta data to access the claims.
     Module 3b: The agent cannot access another employee's claims or make unlimited AI calls. In agent.py, I used MAX_AI_CALLS = 4 to prevent infinite loops and unnecessary API costs.
     Module 4: The agent cannot approve claims and make decisions on its own, it needs approval of the manager for it. Gemini just makes decisions using rules defined in decide_claims(). This keeps the decisions safe from prompt injection.
+    Module 5: The agent is not allowed to make decisions on its own, it needs to wait for manager's approval, the manager makes the decisions.We enforce this using HMAC-SHA256, signature verification with hmac.compare_digest(), and human approval through the manager's interface.
 
 4. Module 1: When the model's api fails it tries 3 times using exponential backoff. If the 1st attempt fails, wait for 1 sec and try again. If 2nd attempt fails, wait for 2 secs and try again. And the last attempt raises GeminiAPIError
 
@@ -53,6 +54,7 @@ For each question, write two or three sentences in your own words, with one real
 6. Module 2: We use K-most similar search algorithm, so chromadb retrieves only k-most similar passages that match the user's request.
     Module 3b: We have used graphs for LangGraphs and Regex to identify user ids.
     Module 4: A set (vendor,date) is used for keeping a track of duplicates. The vendor names are normalized to track the duplicates.
+    Module 5: We use HMAC-SHA256 for secure link signing and a guarded SQL UPDATE for the first-click-wins mechanism.
 
 7. Module 1: Input costs 44 tokens and output costs 38 tokens according to the tests and it took 0.9 seconds.
     Module 4: One answer costs 0.01 dollars, total number of tokens used are 25K, P50 latency is 1.48s and P99 latency is 18.45s according to LangSmith. Number of input tokens=7.66K and number of output tokens=0.903K according to google ai studio.
@@ -62,3 +64,4 @@ For each question, write two or three sentences in your own words, with one real
     Module 3a: I built get_my_expense_claims MCP tool using Kiro coding agent. I tested the module using test_module3a.py. I verified that the model only returns only that user's claims and sorted in descending order.
     Module 3b: I built the LangGraph agent that imposes guardrails before the agent is called. I followed the requirements.md, execution-plan.md to create this module using Kiro.
     Module 4: I implemented decide_claim() in claim_rules.py using Python to enforce meal limits(FIN-001), the 30-day deadline(FIN-003) and duplicate checks(FIN-008). I followed the G.U.I.D.E. workflow with Kiro and reviewed each stage.
+    Module 5: I built the manager approval workflow using Kiro. I implemented four functions in links.py: sign(), make_token(), check_token(), and record_decision(). I reviewed the requirements and implementation plans, tested the functions using pytest, and verified that tampered links were rejected and first click wins mechanism was implemented.
