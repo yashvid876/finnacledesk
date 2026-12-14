@@ -38,8 +38,10 @@ For each question, write two or three sentences in your own words, with one real
 1. Module 1: There is a chat page that sends message to the server using the handler by executing the main.py. The handler calls the gemini api which does the processing of information and later delivers the output.
     Module 3a: FinnacleDesk has a chat page that communicates with the user, the user's query is handled by the handler() function in the backend and by MCP. MCP communicates with get_my_expense_claims.
     Module 3b: In this module,I added a LangGraph agent that decides which tool to call.
+    Module 6: FinnacleDesk separates the application logic,business rules and evaluation system.This makes each part easier to maintain,test and debug. The evaluation scenarios are separate so we can check AI behaviour without changing the application code.
 
 2. Module 2: The response comes from the handbook itself, the model searches from the handbook's rules hence it does not hallucinate.
+    Module 6: We use evals in known scenarios where we already know the expected results.
 
 3. Module 3a: The agent is not allowed to access some other user's claims by specifying their user id. The model also accesses the user's id through the system provided meta data to access the claims.
     Module 3b: The agent cannot access another employee's claims or make unlimited AI calls. In agent.py, I used MAX_AI_CALLS = 4 to prevent infinite loops and unnecessary API costs.
@@ -58,6 +60,8 @@ For each question, write two or three sentences in your own words, with one real
 
 7. Module 1: Input costs 44 tokens and output costs 38 tokens according to the tests and it took 0.9 seconds.
     Module 4: One answer costs 0.01 dollars, total number of tokens used are 25K, P50 latency is 1.48s and P99 latency is 18.45s according to LangSmith. Number of input tokens=7.66K and number of output tokens=0.903K according to google ai studio.
+    Module 6: MODEL_MODE=replay uv run pytest evals showed "14 of 14 passed" with hallucination rate 0%, cost $0.0090 estimate, median latency 3.73s
+    Cost: 16 AI calls, 16752 input and 1598 output tokens in total (from the recorded usage_metadata), plus 3 embedding calls with 23 input tokens. 
 
 8. Module 1: I built the gemini api call function usimg Kiro. I made sure that Kiro followed the execution-plan.md and code-generation.md
     Module 2: I implemented RAG(retrieval augmented generation) of searching certain rules from the handbook by passing the rules as chunks. It was coded using Kiro. It uses gemini embeddings and chromadb.
@@ -65,3 +69,4 @@ For each question, write two or three sentences in your own words, with one real
     Module 3b: I built the LangGraph agent that imposes guardrails before the agent is called. I followed the requirements.md, execution-plan.md to create this module using Kiro.
     Module 4: I implemented decide_claim() in claim_rules.py using Python to enforce meal limits(FIN-001), the 30-day deadline(FIN-003) and duplicate checks(FIN-008). I followed the G.U.I.D.E. workflow with Kiro and reviewed each stage.
     Module 5: I built the manager approval workflow using Kiro. I implemented four functions in links.py: sign(), make_token(), check_token(), and record_decision(). I reviewed the requirements and implementation plans, tested the functions using pytest, and verified that tampered links were rejected and first click wins mechanism was implemented.
+    Module 6: I added two evaluation scenarios in evals/scenarios.yaml to test normal receipt processing and prompt injection using Kiro.I reviewed the requirements and implementation plans and ran the evaluations in replay mode.
